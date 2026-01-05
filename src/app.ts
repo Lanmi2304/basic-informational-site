@@ -1,55 +1,48 @@
 import http from "http";
 import fs from "fs";
+import * as path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const port = 8080;
+
+const readFile = (
+  res: http.ServerResponse,
+  fileName: string,
+  statusCode: number
+) => {
+  const filePath = path.join(__dirname, "views", fileName);
+  fs.readFile(filePath, (err, data) => {
+    if (err) {
+      res.writeHead(500);
+      res.end("<h1>500 Internal Server Error</h1>");
+      return;
+    }
+    res.writeHead(statusCode);
+    return res.end(data);
+  });
+};
 
 const app = http
   .createServer((req, res) => {
     res.setHeader("Content-Type", "text/html");
     if (req.url === "/") {
-      fs.readFile("./src/views/index.html", (err, data) => {
-        if (err) {
-          res.writeHead(500);
-          res.end("<h1>500 Internal Server Error</h1>");
-          return;
-        }
-        res.writeHead(200);
-        return res.end(data);
-      });
+      readFile(res, "index.html", 200);
+      return;
     }
 
     if (req.url === "/about") {
-      fs.readFile("./src/views/about.html", (err, data) => {
-        if (err) {
-          res.writeHead(500);
-          res.end("<h1>500 Internal Server Error</h1>");
-          return;
-        }
-        res.writeHead(200);
-        return res.end(data);
-      });
+      readFile(res, "about.html", 200);
+      return;
     }
 
     if (req.url === "/contact-me") {
-      fs.readFile("./src/views/contact-me.html", (err, data) => {
-        if (err) {
-          res.writeHead(500);
-          res.end("<h1>500 Internal Server Error</h1>");
-          return;
-        }
-        res.writeHead(200);
-        return res.end(data);
-      });
+      readFile(res, "contact-me.html", 200);
+      return;
     }
 
-    fs.readFile("./src/views/404.html", (err, data) => {
-      if (err) {
-        res.writeHead(500);
-        res.end("<h1>500 Internal Server Error</h1>");
-        return;
-      }
-      res.writeHead(404);
-      return res.end(data);
-    });
+    readFile(res, "404.html", 404);
   })
   .listen(port);
